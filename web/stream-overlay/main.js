@@ -1,7 +1,6 @@
+import {LitElement, html} from "../lib/lit.mjs";
 import '../components/game-info-box/game-info-box.js';
-import {LitElement} from "../competition-results/lib/lit.mjs";
 import WebsocketManager from "../js/util/websocket-manager.js";
-import {html} from "../lib/lit.mjs";
 import serverApi from "../js/server-api.js";
 
 class StreamOverlay extends LitElement {

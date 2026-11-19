@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css?family=Noto+Sans&display=swap');
 
 :root {
-    --game-info-box-items-bg-color: rgba(0, 0, 0, 0.3);
+    --game-info-box-items-bg-color: rgba(0, 0, 0, 0.5);
     --game-info-box-items-spacing: 0.5vh;
     --game-info-box-items-line-height: 4vh;
 }
