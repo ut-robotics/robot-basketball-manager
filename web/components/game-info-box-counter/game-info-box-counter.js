@@ -27,6 +27,7 @@ class GameInfoBoxCounter extends LitElement {
         this.timelimit = 0;
         this.showminutes = false;
 
+        this.isFinished = false;
         this.timerAnimationFrameRequest = null;
     }
 
@@ -72,6 +73,15 @@ class GameInfoBoxCounter extends LitElement {
         const timeLimit = this.timelimit;
         //const upCount = (Math.min(runtime, timeLimit) / 1000).toFixed(1);
         let secondsLeft = (Math.max(0, timeLimit - runtime) / 1000);
+
+        if (secondsLeft <= 0 && !this.isFinished) {
+            this.isFinished = true;
+
+            this.dispatchEvent(new CustomEvent('finished', {
+                bubbles: false,
+                composed: false,
+            }));
+        }
 
         if (this.showminutes) {
             if (secondsLeft <= 0) {

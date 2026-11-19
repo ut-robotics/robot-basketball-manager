@@ -1,5 +1,6 @@
 import {classMap, html, LitElement} from "../lib/lit.mjs";
 import ServerWebsocketApi from "../js/server-websocket-api.js";
+import '../components/game-info-box-counter/game-info-box-counter.js';
 
 class TeamView extends LitElement {
     static get properties() {
@@ -16,6 +17,8 @@ class TeamView extends LitElement {
 
         this.serverWebsocketApi = new ServerWebsocketApi(this.gameID);
         this.serverWebsocketApi.onMessage(this.onSocketMessage.bind(this));
+
+        this.serverTimeOffset = 0;
     }
 
     createRenderRoot() {
@@ -81,12 +84,16 @@ class TeamView extends LitElement {
     }
 
     onSocketMessage(message) {
+        const nowTime = Date.now();
+
         try {
             const info = JSON.parse(message);
 
             switch (info.event) {
                 case 'game_state':
                     this.gameInfo = info.params;
+                    this.serverTimeOffset = nowTime - info.serverTime;
+
                     break;
             }
         } catch (error) {
@@ -122,7 +129,42 @@ class TeamView extends LitElement {
 
         return html`<div class=${readyContainerClassMap}>
             <label><input type="checkbox" .checked=${isReady} @change=${this.handleReadyChanged}> Ready</label>
+            <div class="timer-container">${this.renderChangeSidesCountdown()}</div>            
             </div>`;
+    }
+
+    renderChangeSidesCountdown() {
+        const rounds = this.gameInfo.rounds;
+
+        if (!rounds || rounds.length < 2) {
+            return null;
+        }
+
+        const previousRound = rounds[rounds.length - 2];
+        const lastRound = rounds[rounds.length - 1];
+
+        if (!previousRound.isConfirmed || !previousRound.confirmTime || lastRound.runs.length > 0) {
+            return null;
+        }
+
+        const endTime = previousRound.confirmTime + this.serverTimeOffset + 120 * 1000; // 2 minutes to change sides
+        const nowTime = Date.now() + this.serverTimeOffset;
+
+        if (endTime <= nowTime) {
+            return null;
+        }
+
+        const elapsed = 0;
+        const lastStartTime = nowTime;
+        const timeLimit = endTime - nowTime;
+
+        return html`<game-info-box-counter 
+                ?running=${true} 
+                .elapsed=${elapsed}
+                .laststarttime=${lastStartTime}
+                .timelimit=${timeLimit}
+                ?showminutes=${true}
+        ></game-info-box-counter>`;
     }
 }
 

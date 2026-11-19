@@ -1,7 +1,9 @@
 import {classMap, css, html, LitElement} from "../lib/lit.mjs";
 import getValidScoreOrFoulCounts from "./util/get-valid-score-counts.js";
+import AudioPlayer from "../js/audio-player.js";
 import './runtime-counter.js';
 import './running-time.js';
+import '../components/game-info-box-counter/game-info-box-counter.js';
 
 class MainRound extends LitElement {
     static get properties() {
@@ -9,6 +11,7 @@ class MainRound extends LitElement {
             state: {type: Object},
             serverWebsocketApi: {attribute: false},
             robots: {type: Array},
+            expectedRoundStartTime: {type: Number},
         };
     }
 
@@ -95,6 +98,8 @@ class MainRound extends LitElement {
         this.state = {};
         this.robots = [];
         this.durationStartTime = Date.now();
+
+        this.audioPlayer = new AudioPlayer();
     }
 
     isRunning() {
@@ -138,6 +143,14 @@ class MainRound extends LitElement {
         this.serverWebsocketApi.setFoulValidity(sideIndex, foulIndex, event.target.checked);
     }
 
+    handleChangeSidesCounterFinished() {
+        console.log('handleChangeSidesCounterFinished');
+
+        if (!this.state.readyStates[0] || !this.state.readyStates[1]) {
+            this.audioPlayer.beepMoreDescending();
+        }
+    }
+
     render() {
         const {scores, baskets} = this.state;
 
@@ -154,7 +167,7 @@ class MainRound extends LitElement {
                 <div>${this.renderControls()}</div>
                 <div>
                     <span>${this.renderRuntime()}</span>
-                    ${this.renderDuration()}</span>
+                    ${this.renderChangeSidesCountdown()}</span>
                 </div>
             </td>
             <td>${this.renderSide(0, baskets[0], scoreCounts[0], foulCounts[0])}</td>
@@ -240,6 +253,32 @@ class MainRound extends LitElement {
         }
 
         return html`<running-time .running=${true} .startTime=${this.durationStartTime}></running-time>`
+    }
+
+    renderChangeSidesCountdown() {
+        if (!this.expectedRoundStartTime || this.state.runs.length > 0) {
+            return null;
+        }
+
+        const endTime = this.expectedRoundStartTime;
+        const nowTime = Date.now();
+
+        if (endTime <= nowTime) {
+            return null;
+        }
+
+        const elapsed = 0;
+        const lastStartTime = nowTime;
+        const timeLimit = endTime - nowTime;
+
+        return html`<game-info-box-counter 
+                ?running=${true} 
+                .elapsed=${elapsed}
+                .laststarttime=${lastStartTime}
+                .timelimit=${timeLimit}
+                ?showminutes=${true}
+                @finished=${this.handleChangeSidesCounterFinished}
+        ></game-info-box-counter>`;
     }
 
     renderSide(sideIndex, basket, totalScore, foulCount) {

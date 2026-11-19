@@ -16,6 +16,7 @@ export default class GameRound extends EventEmitter {
     #roundMaxLength = mainRoundLength; // milliseconds
     #hasEnded = false;
     #isConfirmed = false;
+    #confirmTime = null;
     #baskets;
     #scores = [[], []];
     #fouls = [[], []];
@@ -29,6 +30,14 @@ export default class GameRound extends EventEmitter {
         if (this.#hasEnded) {
             const oldValue = this.#isConfirmed;
             this.#isConfirmed = value;
+
+            if (value === true) {
+                if (oldValue !== value) { // Avoid updating time if isConfirmed value is the same
+                    this.#confirmTime = Date.now();
+                }
+            } else {
+                this.#confirmTime = null;
+            }
 
             if (oldValue !== value) {
                 this.emit(GameRoundEventName.isConfirmedChanged);
@@ -237,6 +246,7 @@ export default class GameRound extends EventEmitter {
 
         return !lastRun.endTime;
     }
+
     getInfo() {
         return {
             scores: this.#scores,
@@ -245,6 +255,7 @@ export default class GameRound extends EventEmitter {
             baskets: this.#baskets,
             hasEnded: this.#hasEnded,
             isConfirmed: this.#isConfirmed,
+            confirmTime: this.#confirmTime,
             duration: this.getRuntime(),
             timeLimit: this.#roundMaxLength,
             winnerIndex: this.getWinnerIndex(),
@@ -260,6 +271,7 @@ export default class GameRound extends EventEmitter {
             baskets: this.#baskets,
             hasEnded: this.#hasEnded,
             isConfirmed: this.#isConfirmed,
+            confirmTime: this.#confirmTime,
             roundMaxLength: this.#roundMaxLength,
             runs: this.#runs,
         }
@@ -272,6 +284,7 @@ export default class GameRound extends EventEmitter {
         this.#baskets = state.baskets;
         this.#hasEnded = state.hasEnded || false;
         this.#isConfirmed = state.isConfirmed || false;
+        this.#confirmTime = state.confirmTime || null;
         this.#roundMaxLength = state.roundMaxLength;
         this.#runs = state.runs;
     }

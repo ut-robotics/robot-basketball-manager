@@ -355,7 +355,7 @@ export default class CompetitionManager extends EventEmitter {
     }
 
     #getGameStateEventJSON(game) {
-        return JSON.stringify({event: 'game_state', params: game && game.getInfo()})
+        return JSON.stringify({event: 'game_state', params: game && game.getInfo(), serverTime: Date.now()});
     }
 
     #handleWsMessage(message) {

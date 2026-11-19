@@ -168,10 +168,21 @@ class BasketballGame extends LitElement {
     }
 
     renderRound(round, index) {
+        let expectedRoundStartTime = null;
+
+        if (index > 0) {
+            const previousRound = this.state.rounds[index - 1];
+
+            if (previousRound.isConfirmed && previousRound.confirmTime) {
+                expectedRoundStartTime = previousRound.confirmTime + 120 * 1000; // 2 minutes to change sides
+            }
+        }
+
         return html`<main-round 
                 .serverWebsocketApi=${this.serverWebsocketApi} 
                 state=${JSON.stringify({roundIndex: index, ...round})}
                 .robots=${this.state.robots}
+                .expectedRoundStartTime=${expectedRoundStartTime}
         ></main-round>`;
     }
 

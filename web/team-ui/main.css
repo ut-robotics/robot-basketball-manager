@@ -48,8 +48,9 @@ team-view .container {
     width: 100vw;
     height: 50vh;
     display: flex;
-    justify-content: center;
-    align-items: flex-start;
+    flex-direction: column;
+    justify-content: start;
+    align-items: center;
     background-color: orange;
 }
 

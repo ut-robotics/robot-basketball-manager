@@ -81,4 +81,10 @@ export default class AudioPlayer {
         this.playBeep(0, -2 ,0.05);
         this.playBeep(0.2, -4 ,0.1);
     }
+
+    beepMoreDescending() {
+        this.playBeep(0, -2 ,0.05);
+        this.playBeep(0.2, -4 ,0.1);
+        this.playBeep(0.4, -6 ,0.2);
+    }
 }
