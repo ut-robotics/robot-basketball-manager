@@ -6,6 +6,7 @@ class TeamView extends LitElement {
     static get properties() {
         return {
             gameInfo: {type: Object},
+            isEnabled: {type: Boolean},
         };
     }
 
@@ -19,6 +20,8 @@ class TeamView extends LitElement {
         this.serverWebsocketApi.onMessage(this.onSocketMessage.bind(this));
 
         this.serverTimeOffset = 0;
+
+        this.isEnabled = true;
     }
 
     createRenderRoot() {
@@ -80,6 +83,10 @@ class TeamView extends LitElement {
             return;
         }
 
+        // Prevent consecutive presses
+        this.isEnabled = false;
+        setTimeout(() => this.isEnabled = true, 3000);
+
         this.serverWebsocketApi.setReady(this.getRobotIndex(), isReady);
     }
 
@@ -124,11 +131,12 @@ class TeamView extends LitElement {
 
         const readyContainerClassMap = classMap({
             'ready-container': true,
-            ready: this.isReady(),
+            ready: isReady,
+            enabled: this.isEnabled,
         });
 
         return html`<div class=${readyContainerClassMap}>
-            <label><input type="checkbox" .checked=${isReady} @change=${this.handleReadyChanged}> Ready</label>
+            <label><input type="checkbox" .checked=${isReady} ?disabled=${!this.isEnabled} @change=${this.handleReadyChanged}> Ready</label>
             <div class="timer-container">${this.renderChangeSidesCountdown()}</div>            
             </div>`;
     }

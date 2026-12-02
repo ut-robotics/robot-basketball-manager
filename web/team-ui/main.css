@@ -52,10 +52,15 @@ team-view .container {
     justify-content: start;
     align-items: center;
     background-color: orange;
+    color: gray;
 }
 
 .ready-container.ready {
     background-color: limegreen;
+}
+
+.ready-container.enabled {
+    color: black;
 }
 
 .ready-container label {
