@@ -195,8 +195,12 @@ export default class GameRound extends EventEmitter {
         return this.#scores;
     }
 
-    getFouls() {
-        return this.#fouls;
+    getFouls(includeInvalid = false) {
+        if (includeInvalid) {
+            return this.#fouls;
+        }
+
+        return this.#fouls.map(robotFouls => robotFouls.filter(f => f.isValid));
     }
 
     getBaskets() {
